@@ -53,6 +53,35 @@ def test_admin_informa_r1_sin_guardar_datos_invalidos(admin_client, business_dat
     assert ComentarioModel.objects.count() == 0
 
 
+def test_admin_indica_el_comentario_invalido_al_crear_ticket(admin_client, business_data):
+    data = ticket_form_data(business_data) | {"comentarios-1-texto": "x"}
+    response = admin_client.post("/admin/soporte/ticketmodel/add/", data)
+    assert response.status_code == 200
+    detail = response.context["inline_admin_formsets"][0].formset.forms[1]
+    assert "entre 2 y 4000" in str(detail.errors["texto"])
+    assert not TicketModel.objects.exists()
+    assert not ComentarioModel.objects.exists()
+
+
+def test_admin_puede_reemplazar_el_unico_comentario_de_un_resuelto(admin_client, business_data):
+    ticket = TicketModel.objects.create(
+        empresa_id=business_data["empresa_id"], categoria_id=business_data["categoria_id"],
+        tecnico_id=business_data["tecnico_id"], titulo=business_data["titulo"],
+        descripcion=business_data["descripcion"], estado="RESUELTO",
+    )
+    original = ComentarioModel.objects.create(ticket=ticket, numero=1, autor="Mesa", texto="Primer diagnóstico")
+    data = ticket_form_data(business_data) | {
+        "tecnico": ticket.tecnico_id, "comentarios-INITIAL_FORMS": "1",
+        "comentarios-0-id_comentario": original.pk, "comentarios-0-DELETE": "on",
+        "comentarios-1-texto": "Solución confirmada por el cliente",
+    }
+    response = admin_client.post(f"/admin/soporte/ticketmodel/{ticket.pk}/change/", data)
+    assert response.status_code == 302
+    ticket.refresh_from_db()
+    assert ticket.estado == "RESUELTO"
+    assert list(ticket.comentarios.values_list("texto", flat=True)) == ["Solución confirmada por el cliente"]
+
+
 def test_admin_no_saltea_estados_y_permiso_de_borrado(admin_client, business_data):
     ticket = TicketModel.objects.create(empresa_id=business_data["empresa_id"], categoria_id=business_data["categoria_id"],
                                        titulo=business_data["titulo"], descripcion=business_data["descripcion"])

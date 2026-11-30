@@ -158,6 +158,7 @@ class TicketVencidoSerializer(serializers.Serializer):
     titulo = serializers.CharField()
     empresa = serializers.CharField()
     estado = serializers.CharField()
+    prioridad = serializers.CharField()
     horas_sla = serializers.IntegerField()
     fecha_creacion = serializers.DateTimeField()
 

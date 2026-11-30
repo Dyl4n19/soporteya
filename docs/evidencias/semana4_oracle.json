@@ -1,0 +1,405 @@
+{
+  "fecha_utc": "2026-11-30T13:38:31.452495+00:00",
+  "base_negocio": "Oracle FreeSQL",
+  "base_usuarios": "SQLite recién migrada",
+  "peticiones": [
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/auth/csrf/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/auth/login/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/auth/me/",
+      "http": 200
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "GET",
+      "ruta": "/api/auth/csrf/",
+      "http": 200
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "POST",
+      "ruta": "/api/auth/login/",
+      "http": 200
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "GET",
+      "ruta": "/api/auth/me/",
+      "http": 200
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "GET",
+      "ruta": "/api/tickets/",
+      "http": 200
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "GET",
+      "ruta": "/api/empresas/",
+      "http": 403
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "POST",
+      "ruta": "/api/tickets/",
+      "http": 403
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "GET",
+      "ruta": "/api/reportes/soporte/",
+      "http": 403
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/reportes/soporte/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/empresas/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/empresas/",
+      "http": 201
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/empresas/18/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/empresas/18/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/categorias/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/categorias/",
+      "http": 201
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/categorias/17/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/categorias/17/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/tecnicos/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tecnicos/",
+      "http": 201
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/tecnicos/17/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/tecnicos/17/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/empresas/",
+      "http": 409
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tickets/",
+      "http": 400
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/tickets/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tickets/",
+      "http": 201
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/tickets/20/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/tickets/20/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "DELETE",
+      "ruta": "/api/empresas/18/",
+      "http": 409
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/tickets/20/",
+      "http": 409
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/tickets/20/",
+      "http": 409
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/tickets/20/",
+      "http": 409
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/tickets/20/comentarios/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tickets/20/comentarios/",
+      "http": 201
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/tickets/20/comentarios/2/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/tickets/20/comentarios/2/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "DELETE",
+      "ruta": "/api/tickets/20/comentarios/2/",
+      "http": 204
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "DELETE",
+      "ruta": "/api/tickets/20/comentarios/1/",
+      "http": 204
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/tecnicos/17/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "PATCH",
+      "ruta": "/api/tickets/20/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tickets/20/estado/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tickets/20/estado/",
+      "http": 409
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tickets/20/comentarios/",
+      "http": 201
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tickets/20/estado/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/tickets/20/estado/",
+      "http": 200
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "DELETE",
+      "ruta": "/api/tickets/20/",
+      "http": 204
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/tickets/20/",
+      "http": 404
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "DELETE",
+      "ruta": "/api/tecnicos/17/",
+      "http": 204
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "DELETE",
+      "ruta": "/api/categorias/17/",
+      "http": 204
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "DELETE",
+      "ruta": "/api/empresas/18/",
+      "http": 204
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "POST",
+      "ruta": "/api/auth/logout/",
+      "http": 204
+    },
+    {
+      "rol": "tecnico",
+      "metodo": "GET",
+      "ruta": "/api/auth/me/",
+      "http": 401
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "POST",
+      "ruta": "/api/auth/logout/",
+      "http": 204
+    },
+    {
+      "rol": "supervisor",
+      "metodo": "GET",
+      "ruta": "/api/auth/me/",
+      "http": 401
+    }
+  ],
+  "reporte": {
+    "tickets_vencidos": [
+      {
+        "id_ticket": 4,
+        "titulo": "Impresora no responde",
+        "empresa": "Constructora Horizonte Ltda.",
+        "estado": "ABIERTO",
+        "prioridad": "BAJA",
+        "horas_sla": 24,
+        "fecha_creacion": "2026-11-16T11:56:30.946889-03:00"
+      },
+      {
+        "id_ticket": 2,
+        "titulo": "Usuario bloqueado",
+        "empresa": "Transportes del Pacífico Ltda.",
+        "estado": "ASIGNADO",
+        "prioridad": "MEDIA",
+        "horas_sla": 4,
+        "fecha_creacion": "2026-11-16T10:56:30.611801-03:00"
+      },
+      {
+        "id_ticket": 1,
+        "titulo": "Sin conexión en oficina central",
+        "empresa": "Comercial Andina SpA",
+        "estado": "EN_PROGRESO",
+        "prioridad": "CRITICA",
+        "horas_sla": 4,
+        "fecha_creacion": "2026-11-16T06:56:30.442926-03:00"
+      },
+      {
+        "id_ticket": 3,
+        "titulo": "Error al emitir informe",
+        "empresa": "Servicios Médicos Sur SpA",
+        "estado": "EN_PROGRESO",
+        "prioridad": "ALTA",
+        "horas_sla": 12,
+        "fecha_creacion": "2026-11-15T22:56:30.779035-03:00"
+      }
+    ],
+    "promedio_resolucion_por_tecnico": [
+      {
+        "id_tecnico": 4,
+        "tecnico": "Martín Silva",
+        "horas_promedio": 8.0
+      }
+    ]
+  },
+  "panel_admin": {
+    "/admin/soporte/empresamodel/": 200,
+    "/admin/soporte/categoriamodel/": 200,
+    "/admin/soporte/tecnicomodel/": 200,
+    "/admin/soporte/ticketmodel/": 200,
+    "/admin/soporte/comentariomodel/": 200
+  },
+  "registros_antes": {
+    "EMPRESAS": 5,
+    "CATEGORIAS_TICKET": 5,
+    "TECNICOS": 5,
+    "TICKETS": 5,
+    "COMENTARIOS_TICKET": 5
+  },
+  "registros_despues": {
+    "EMPRESAS": 5,
+    "CATEGORIAS_TICKET": 5,
+    "TECNICOS": 5,
+    "TICKETS": 5,
+    "COMENTARIOS_TICKET": 5
+  }
+}

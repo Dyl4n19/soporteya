@@ -72,6 +72,16 @@ Entrega individual. Integrante: Dylan Ortiz; el historial de Git utiliza el nomb
 - Uso de IA: se pidió apoyo a Codex para contrastar la pauta e implementar y probar los faltantes. Se ajustaron las reglas al problema de mesa de ayuda, la persistencia a Oracle thin, la transacción principal-detalle y el control de acceso. El estudiante debe poder explicar estos cambios en la defensa.
 - Próximo avance: preparar la demostración y las preguntas individuales de la revisión del backend de semana 4.
 
+## Semana 4 — Revisión del backend
+
+### Integrante: Dylan
+
+- **30 de noviembre de 2026.** Revisión de las cinco entidades desde una instalación nueva del backend con SQLite para usuarios y Oracle FreeSQL para el negocio. Se actualizaron la instalación, las cuentas de demostración y los ejemplos de R1–R3 en el README. Django toma su clave de firma de `DJANGO_SECRET_KEY` y las pruebas generan una clave temporal.
+- **Administrador.** Al crear un ticket, un comentario de una letra generaba un error interno. Al reemplazar el único comentario de un ticket resuelto, el panel intentaba eliminarlo antes de guardar el reemplazo. Se ajustaron la validación del formulario y el orden de guardado. Las dos situaciones tienen pruebas en `backEnd/soporte/tests/test_week3_admin.py`.
+- **Reporte SLA.** La pantalla mostraba prioridad alta para todos los vencidos. El caso de uso y el serializer ahora entregan la prioridad del ticket y la vista de reporte de `frontend/src/App.jsx` muestra ese valor. En Oracle se verificaron cuatro vencidos y un promedio de ocho horas para Martín Silva.
+- **Verificación.** Pasaron 168 pruebas con Postman incluido. Se probaron además 55 peticiones contra las vistas conectadas a Oracle, los tres rechazos de rol con `403` y las cinco listas en Django Admin. La transacción de prueba se revirtió y quedaron cinco filas por tabla. [Guía de demostración](semana_4.md) · [Resultados de Oracle](evidencias/semana4_oracle.json).
+- **Siguiente hito.** La semana 5 reúne las rutas REST, los serializers y los casos de Postman sobre estas mismas reglas y permisos.
+
 ## Semana 5 — API REST y Postman
 
 ### Integrante: Dylan

@@ -57,19 +57,18 @@ class ComentarioAdminForm(forms.ModelForm):
 class ComentarioInlineFormSet(BaseInlineFormSet):
     def clean(self):
         super().clean()
-        if any(self.errors) or not self.instance.pk:
+        if any(self.errors):
             return
-        parent = tickets.obtener(self.instance.pk)
-        changed = any(form.has_changed() for form in self.forms)
-        if parent.estado == "CERRADO" and changed:
-            raise forms.ValidationError("No se pueden modificar comentarios de un ticket cerrado")
         remaining = [form for form in self.forms if form.cleaned_data
                      and not form.cleaned_data.get("DELETE") and (form.instance.pk or form.has_changed())]
-        if parent.estado == "RESUELTO" and not remaining:
-            raise forms.ValidationError("Un ticket resuelto debe conservar al menos un comentario")
         for form in remaining:
             if "texto" in form.cleaned_data:
                 try:
                     comentarios.validar_texto(form.cleaned_data["texto"])
                 except BusinessError as error:
-                    raise forms.ValidationError(error.message) from error
+                    form.add_error("texto", error.message)
+        if self.instance.pk:
+            if self.instance.estado == "CERRADO" and any(form.has_changed() for form in self.forms):
+                raise forms.ValidationError("No se pueden modificar comentarios de un ticket cerrado")
+            if self.instance.estado == "RESUELTO" and not remaining:
+                raise forms.ValidationError("Un ticket resuelto debe conservar al menos un comentario")

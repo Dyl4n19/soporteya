@@ -73,6 +73,7 @@ def test_reporte_identifica_vencidos_y_promedio_de_cierre(api, ticket_data):
     assert response.status_code == 200
     assert [row["id_ticket"] for row in response.data["tickets_vencidos"]] == [late_id]
     assert response.data["tickets_vencidos"][0]["empresa"] == "Empresa"
+    assert response.data["tickets_vencidos"][0]["prioridad"] == ticket_data["prioridad"]
     assert response.data["tickets_vencidos"][0]["horas_sla"] == 4
     assert response.data["promedio_resolucion_por_tecnico"] == [
         {"id_tecnico": ticket_data["tecnico_id"], "tecnico": "Tecnico", "horas_promedio": 2.0},

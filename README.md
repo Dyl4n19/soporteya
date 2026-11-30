@@ -26,6 +26,10 @@ CRUD de las cinco tablas, tickets con comentarios anidados en una transacción, 
 
 Verificado con 117 pruebas automatizadas, una demostración transaccional en Oracle FreeSQL y revisión de las pantallas en navegador. La [guía de semana 3](docs/semana_3.md) contiene la evidencia, los comandos y el guion de demostración.
 
+## Semana 4 — Revisión del backend
+
+La Nota 1 reúne el CRUD de las cinco entidades, las reglas R1–R3, los permisos, Django Admin y el reporte SLA. La [guía de semana 4](docs/semana_4.md) muestra cómo repetir la revisión y consultar el reporte con ambos roles.
+
 ## Avance de semana 5 — API REST
 
 DRF y CORS configurados, serializers de entrada y salida para las cinco entidades, comentarios anidados en tickets, rutas REST y errores JSON uniformes. Las cinco listas permiten búsqueda, filtros, orden y paginación; los permisos distinguen supervisor y técnico. El reporte incluye tickets vencidos y promedio de resolución por técnico.
@@ -58,39 +62,49 @@ soporteya/
 
 ## Reglas de negocio
 
-- R1: para asignar un ticket se exige un técnico activo; para resolverlo debe existir al menos un comentario.
-- R2: los tickets de empresas con plan `PREMIUM` se crean, como mínimo, con prioridad `ALTA`.
-- R3: un ticket está vencido cuando supera las horas de SLA de su categoría sin llegar a `RESUELTO` o `CERRADO`. Se calcula en el caso de uso.
+- **R1.** Asignar exige un técnico activo. Resolver exige al menos un comentario. Si falta alguna de estas condiciones, la API devuelve `409` y conserva el estado anterior.
+- **R2.** Al crear un ticket de una empresa `PREMIUM`, el sistema eleva `BAJA` o `MEDIA` a `ALTA` y conserva `CRITICA`. Intentar rebajar después la prioridad devuelve `409`.
+- **R3.** El caso de uso compara la antigüedad del ticket con las horas de SLA de su categoría. Con un SLA de cuatro horas, a las cuatro horas exactas sigue vigente. Pasado ese límite cuenta como vencido si continúa abierto, asignado o en progreso. Enviar un vencimiento que contradice el cálculo devuelve `409`.
 
 ## Roles
 
 - `SUPERVISOR`: acceso completo.
 - `TECNICO`: ve y avanza únicamente sus tickets y puede agregar comentarios.
 
-## Ejecución inicial de Oracle
+## Instalar el backend desde cero
 
-Ejecutar en este orden dentro del esquema personal de cada integrante:
-
-1. `backEnd/sql/01_crear_tablas.sql`
-2. `backEnd/sql/02_datos_ejemplo.sql`
-
-No subir credenciales reales al repositorio. Cada integrante debe copiar `.env.example` como `.env` y completar sus propios valores.
-
-## Ejecutar el backend
+Con Git y Python 3.12 o superior, abre PowerShell. Si ya tienes el repositorio, empieza desde su carpeta y conserva tu archivo `.env`.
 
 ```powershell
+git clone https://github.com/Dyl4n19/soporteya.git
+cd soporteya
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 cd backEnd
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py setup_demo
-python manage.py runserver
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-Para una demostración local sin Oracle, defina `BUSINESS_DB_ENGINE=sqlite`, ejecute además `python manage.py migrate --database negocio` y `python manage.py seed_business`.
+En una instalación nueva, guarda la clave generada en `DJANGO_SECRET_KEY` en el `.env` de la raíz. Completa `ORACLE_USER`, `ORACLE_PASSWORD` y `ORACLE_DSN` con el usuario, la contraseña y la cadena SQLNet de tu esquema. El motor de negocio predeterminado es Oracle.
 
-Para Oracle FreeSQL, defina `BUSINESS_DB_ENGINE=oracle`, complete `ORACLE_USER`, `ORACLE_PASSWORD` y `ORACLE_DSN`, ejecute los dos scripts SQL desde FreeSQL y luego inicie Django. Las tablas del negocio usan `managed = False`; Django no intentará crearlas ni modificarlas.
+**Esquema Oracle nuevo.** Ejecuta primero [01_crear_tablas.sql](backEnd/sql/01_crear_tablas.sql) y luego [02_datos_ejemplo.sql](backEnd/sql/02_datos_ejemplo.sql) desde FreeSQL. El primer script elimina y vuelve a crear las cinco tablas. Si tu esquema ya tiene los datos del proyecto, continúa directamente con estos comandos desde `backEnd`.
+
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate --database default
+.\.venv\Scripts\python.exe manage.py setup_demo
+.\.venv\Scripts\python.exe manage.py verificar_semana1
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+**Demostración con SQLite.** También puedes definir `BUSINESS_DB_ENGINE=sqlite` en `.env` y preparar las dos bases locales desde `backEnd`.
+
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate --database default
+.\.venv\Scripts\python.exe manage.py migrate --database negocio
+.\.venv\Scripts\python.exe manage.py setup_demo
+.\.venv\Scripts\python.exe manage.py seed_business
+.\.venv\Scripts\python.exe manage.py runserver
+```
 
 ## Ejecutar el frontend
 

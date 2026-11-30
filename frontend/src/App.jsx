@@ -114,7 +114,33 @@ function TicketDetail() {
 const masterConfig={empresas:{title:'Empresas',fields:[['rut','RUT'],['razon_social','Razón social'],['plan','Plan'],['activo','Activo']],defaults:{rut:'',razon_social:'',plan:'BASICO',activo:true}},categorias:{title:'Categorías',fields:[['nombre','Nombre'],['horas_sla','Horas SLA'],['activo','Activo']],defaults:{nombre:'',horas_sla:8,activo:true}},tecnicos:{title:'Técnicos',fields:[['rut','RUT'],['nombre','Nombre'],['email','Correo'],['activo','Activo']],defaults:{rut:'',nombre:'',email:'',activo:true}}}
 function Masters({type}) { const cfg=masterConfig[type]; const {user}=useAuth(); const [rows,setRows]=useState([]); const [form,setForm]=useState(cfg.defaults); const [editing,setEditing]=useState(null); const [error,setError]=useState(''); const load=()=>api(`/${type}/?page_size=100`).then(x=>setRows(x.results||x)); useEffect(()=>{setForm(cfg.defaults);setEditing(null);load()},[type]); async function save(e){e.preventDefault();try{const path=editing?`/${type}/${editing}/`:`/${type}/`;await api(path,{method:editing?'PUT':'POST',body:JSON.stringify(form)});setForm(cfg.defaults);setEditing(null);load()}catch(e){setError(e.message)}} function edit(r){const id=r[`id_${type==='categorias'?'categoria':type==='empresas'?'empresa':'tecnico'}`];setEditing(id);setForm(Object.fromEntries(cfg.fields.map(([f])=>[f,r[f]])))} async function del(r){const id=r[`id_${type==='categorias'?'categoria':type==='empresas'?'empresa':'tecnico'}`];if(confirm('¿Eliminar este registro?')){try{await api(`/${type}/${id}/`,{method:'DELETE'});load()}catch(e){setError(e.message)}}} return <><header><div><p className="eyebrow">Mantenedor</p><h1>{cfg.title}</h1></div></header>{error&&<div className="alert error">{error}</div>}<div className="master-grid"><section className="panel"><table><thead><tr>{cfg.fields.map(([,l])=><th>{l}</th>)}{user.role==='SUPERVISOR'&&<th/>}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{cfg.fields.map(([f])=><td>{typeof r[f]==='boolean'?(r[f]?'Sí':'No'):r[f]}</td>)}{user.role==='SUPERVISOR'&&<td><button className="link" onClick={()=>edit(r)}>Editar</button> <button className="link danger" onClick={()=>del(r)}>Eliminar</button></td>}</tr>)}</tbody></table></section>{user.role==='SUPERVISOR'&&<section className="panel form-panel"><h2>{editing?'Editar':'Nuevo registro'}</h2><form onSubmit={save}>{cfg.fields.map(([f,l])=>f==='activo'?<label className="check"><input type="checkbox" checked={form[f]} onChange={e=>setForm({...form,[f]:e.target.checked})}/>{l}</label>:f==='plan'?<label>{l}<select value={form[f]} onChange={e=>setForm({...form,[f]:e.target.value})}><option>BASICO</option><option>PREMIUM</option></select></label>:<label>{l}<input required type={f==='horas_sla'?'number':f==='email'?'email':'text'} value={form[f]} onChange={e=>setForm({...form,[f]:f==='horas_sla'?+e.target.value:e.target.value})}/></label>)}<button>{editing?'Guardar cambios':'Crear'}</button></form></section>}</div></> }
 
-function Report() { const [data,setData]=useState(null); useEffect(()=>{api('/reportes/soporte/').then(setData)},[]); if(!data)return <div className="center">Calculando reporte…</div>; return <><header><div><p className="eyebrow">Indicadores SLA</p><h1>Reporte operativo</h1></div></header><div className="detail-grid"><section className="panel"><h2>Tickets vencidos</h2><TicketTable rows={data.tickets_vencidos.map(x=>({...x,empresa_nombre:x.empresa,prioridad:'ALTA'}))}/></section><section className="panel"><h2>Promedio de resolución</h2>{data.promedio_resolucion_por_tecnico.map(x=><div className="metric-row"><span>{x.tecnico}</span><strong>{x.horas_promedio} h</strong></div>)}</section></div></> }
+function Report() {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    api('/reportes/soporte/').then(setData).catch(err => setError(err.message))
+  }, [])
+  if (error) return <div role="alert" className="alert error">{error}</div>
+  if (!data) return <div className="center">Calculando reporte…</div>
+
+  const overdue = data.tickets_vencidos.map(ticket => ({ ...ticket, empresa_nombre: ticket.empresa }))
+  return <>
+    <header><h1>Reporte SLA</h1></header>
+    <div className="detail-grid">
+      <section className="panel">
+        <h2>Tickets vencidos</h2>
+        <TicketTable rows={overdue} />
+      </section>
+      <section className="panel">
+        <h2>Promedio de resolución por técnico</h2>
+        {data.promedio_resolucion_por_tecnico.length === 0 && <p className="empty">Aún no hay tickets cerrados.</p>}
+        {data.promedio_resolucion_por_tecnico.map(row => <div className="metric-row" key={row.id_tecnico}>
+          <span>{row.tecnico}</span><strong>{row.horas_promedio} h</strong>
+        </div>)}
+      </section>
+    </div>
+  </>
+}
 
 function AppRoutes() {
   return <Routes>

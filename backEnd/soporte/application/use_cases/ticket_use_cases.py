@@ -177,7 +177,7 @@ class TicketUseCases:
         return {
             "tickets_vencidos": [{
                 "id_ticket": ticket.id_ticket, "titulo": ticket.titulo,
-                "empresa": empresas[ticket.id_empresa].razon_social, "estado": ticket.estado,
+                "empresa": empresas[ticket.id_empresa].razon_social, "estado": ticket.estado, "prioridad": ticket.prioridad,
                 "horas_sla": categorias[ticket.id_categoria].horas_sla,
                 "fecha_creacion": ticket.fecha_creacion,
             } for ticket in self.vencidos()],

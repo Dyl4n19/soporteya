@@ -82,13 +82,13 @@ class TicketAdmin(BusinessAdmin):
     def save_formset(self, request, form, formset, change):
         instances = formset.save(commit=False)
         parent = form.instance.pk
-        for instance in formset.deleted_objects:
-            comentarios.eliminar(parent, instance.numero)
         for instance in instances:
             if instance.pk:
                 comentarios.actualizar(parent, instance.numero, instance.texto)
             else:
                 comentarios.crear(parent, request.user.get_full_name() or request.user.username, instance.texto)
+        for instance in formset.deleted_objects:
+            comentarios.eliminar(parent, instance.numero)
         formset.save_m2m()
 
     def has_delete_permission(self, request, obj=None):
