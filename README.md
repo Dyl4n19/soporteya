@@ -127,6 +127,31 @@ pnpm dev
 
 Administrador: `http://localhost:8000/admin/`. El técnico de demostración se asocia por correo a Camila Rojas. Estos usuarios y contraseñas son exclusivamente para desarrollo local.
 
+## Seguridad y firewall
+
+El firewall de Django permite acceder a `/admin/` desde el propio equipo. Una red denegada recibe `403` antes de llegar a las vistas. Las respuestas de la API y del administrador indican al navegador que mantenga los datos fuera de la caché.
+
+El login de la API y el del administrador comparten un contador en la base SQLite de Django. Cinco fallos para la misma combinación de usuario e IP activan un bloqueo de 15 minutos con respuesta `429` y cabecera `Retry-After`. Un acceso correcto antes del bloqueo reinicia el contador de esa combinación. [Configuración de django-axes](https://django-axes.readthedocs.io/en/stable/4_configuration.html).
+
+Para actualizar una instalación existente y demostrar los controles, ejecuta desde `backEnd`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate --database default
+.\.venv\Scripts\python.exe -m pytest -q soporte/tests/test_firewall.py
+```
+
+| Ajuste en `.env` | Efecto |
+| --- | --- |
+| `FIREWALL_ADMIN_NETWORKS` | IP o redes CIDR con acceso al administrador, separadas por comas. El valor inicial es `127.0.0.0/8,::1/128`. Una lista vacía cierra el panel a todas las redes. |
+| `FIREWALL_DENY_NETWORKS` | Redes bloqueadas en todo el backend. Tienen prioridad sobre los permisos del panel. |
+| `FIREWALL_TRUSTED_PROXIES` | Direcciones de los proxies que controlas. Cada uno debe sobrescribir `X-Real-IP` con una sola IP válida y `X-Forwarded-Proto` con el protocolo que recibió. Un proxy registrado que omita la IP recibe `403`. Con conexión directa, se usa la IP del socket. |
+| `DJANGO_HTTPS_ONLY=True` | Activa redirección a HTTPS, cookies seguras de sesión, token y CSRF, y HSTS de un día para el dominio. Desactiva la depuración y exige una `DJANGO_SECRET_KEY` fuerte. |
+
+En un despliegue con TLS, configura el certificado en el servidor web, registra la IP del proxy, el dominio en `DJANGO_ALLOWED_HOSTS` y el origen HTTPS en `FRONTEND_ORIGIN`. En el equipo de desarrollo puedes seguir usando HTTP local. [Guía de despliegue de Django](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
+
+**Firewall de Windows.** La regla opcional bloquea conexiones TCP entrantes a los puertos de desarrollo `5173` y `8000` en el perfil de red público. Desde la raíz se puede previsualizar con `.\backEnd\scripts\firewall_windows.ps1 -WhatIf`. Para aplicarla, ejecuta el script en PowerShell como administrador. La opción `-Quitar` retira la regla del proyecto. [Reglas del Firewall de Windows](https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule).
+
 ## API principal
 
 - `GET /api/auth/csrf/`

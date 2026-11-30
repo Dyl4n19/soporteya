@@ -1,5 +1,16 @@
 from django.conf import settings
+from django.http import HttpResponse, JsonResponse
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
+
+
+def login_locked(request, original_response, credentials):
+    message = "Demasiados intentos de acceso. Vuelve a intentarlo más tarde."
+    if request.path_info.startswith("/api/"):
+        response = JsonResponse({"message": message, "field": None}, status=429)
+    else:
+        response = HttpResponse(message, status=429, content_type="text/plain; charset=utf-8")
+    response["Retry-After"] = str(int(settings.AXES_COOLOFF_TIME.total_seconds()))
+    return response
 
 
 class CookieTokenAuthentication(TokenAuthentication):

@@ -236,10 +236,10 @@ def login_view(request):
     SessionAuthentication().enforce_csrf(request)
     serializer = LoginInputSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    user = authenticate(request, **serializer.validated_data)
+    user = authenticate(request._request, **serializer.validated_data)
     if not user:
         return Response({"message": "Credenciales incorrectas", "field": "username"}, status=400)
-    login(request, user)
+    login(request._request, user)
     token, _ = Token.objects.get_or_create(user=user)
     response = Response({"username": user.username, "name": user.get_full_name(), "role": user_role(user),
                          "csrfToken": get_token(request)})
