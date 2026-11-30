@@ -37,9 +37,11 @@ INSTALLED_APPS = [
     "axes",
     "django_filters",
     "soporte",
+    "auditoria",
 ]
 
 MIDDLEWARE = [
+    "auditoria.middleware.HistorialMiddleware",
     "soporteya_project.firewall.FirewallMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",

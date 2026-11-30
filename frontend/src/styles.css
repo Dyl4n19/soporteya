@@ -157,6 +157,7 @@ button:disabled { opacity: .62; cursor: wait; }
 nav {
   grid-area: nav;
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 3px;
   padding: 7px 20px 0;
@@ -462,6 +463,18 @@ dd { margin: 1px 0 0; font-weight: bold; }
 .login-card button { justify-self: stretch; min-height: 37px; margin-top: 3px; }
 .login-card button::after { content: ""; width: 6px; height: 6px; margin-left: 10px; border: solid #dcebf3; border-width: 1px 1px 0 0; transform: rotate(45deg); }
 
+.history-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+.history-pagination { justify-content: space-between; }
+.history-detail pre { max-height: 300px; overflow: auto; padding: 12px; background: #f0f5f8; border: 1px solid #b1c1cb; }
+.history-detail > p { margin-top: 14px; }
+.history-detail h3 { font-size: 1rem; }
+nav a[href="/historial"]::before {
+  border: 1px solid #54788e;
+  border-radius: 50%;
+  background: linear-gradient(#54788e, #54788e) 6px 2px / 1px 5px no-repeat,
+              linear-gradient(#54788e, #54788e) 6px 6px / 4px 1px no-repeat, #f4f7f9;
+}
+
 @media (max-width: 960px) {
   .app-shell { width: calc(100% - 26px); margin: 12px auto; min-height: calc(100vh - 24px); }
   nav a { padding-inline: 12px; }
@@ -500,6 +513,7 @@ dd { margin: 1px 0 0; font-weight: bold; }
   nav a { gap: 5px; padding-inline: 4px; font-size: .92rem; white-space: nowrap; }
   .content > header { align-items: flex-start; flex-wrap: wrap; }
   .grid.two { grid-template-columns: 1fr; }
+  .history-filters { grid-template-columns: 1fr; }
   .filters { flex-direction: column; }
   .filters input, .filters select { max-width: none; }
   .stats article { padding: 9px 12px; }

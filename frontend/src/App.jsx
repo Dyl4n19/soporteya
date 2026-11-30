@@ -30,7 +30,7 @@ function Layout({ children }) {
   const { user, logout } = useAuth(); const loc = useLocation()
   const links = [['/', 'Resumen'], ['/tickets', 'Tickets']]
   if (user.role === 'SUPERVISOR') {
-    links.push(['/empresas', 'Empresas'], ['/categorias', 'Categorías'], ['/tecnicos', 'Técnicos'], ['/reporte', 'Reporte SLA'])
+    links.push(['/empresas', 'Empresas'], ['/categorias', 'Categorías'], ['/tecnicos', 'Técnicos'], ['/reporte', 'Reporte SLA'], ['/historial', 'Historial'])
   }
   return <div className="app-shell"><aside><div className="logo"><span>SY</span><div><strong>SoporteYa</strong><small>Mesa de ayuda TI</small></div></div><nav>{links.map(([to, label]) => <Link key={to} className={loc.pathname === to ? 'active' : ''} to={to}>{label}</Link>)}</nav><div className="profile"><strong>{user.name || user.username}</strong><small>{user.role}</small><button className="ghost" onClick={logout}>Cerrar sesión</button></div></aside><main className="content">{children}</main></div>
 }
@@ -142,6 +142,94 @@ function Report() {
   </>
 }
 
+function History() {
+  const [data, setData] = useState({ count: 0, results: [] })
+  const [filters, setFilters] = useState({ search: '', accion: '', entidad: '', registro: '', desde: '', hasta: '' })
+  const [page, setPage] = useState(1)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [selected, setSelected] = useState(null)
+  const [reload, setReload] = useState(0)
+  const actions = {
+    CREAR: 'Crear', MODIFICAR: 'Modificar', ELIMINAR: 'Eliminar', CAMBIAR_ESTADO: 'Cambiar estado',
+    CAMBIAR_PERMISOS: 'Cambiar permisos', LOGIN: 'Iniciar sesión', LOGOUT: 'Cerrar sesión',
+    LOGIN_FALLIDO: 'Intento de acceso fallido', ACCESO_RECHAZADO: 'Acceso rechazado',
+    SOLICITUD_FALLIDA: 'Solicitud fallida',
+  }
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    setError('')
+    const query = new URLSearchParams({ page, page_size: 20 })
+    Object.entries(filters).forEach(([key, value]) => { if (value) query.set(key, value) })
+    api(`/historial/?${query}`).then(result => { if (active) setData(result) })
+      .catch(err => { if (active) setError(err.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [filters, page, reload])
+
+  function changeFilter(field, value) {
+    setFilters(current => ({ ...current, [field]: value }))
+    setPage(1)
+    setSelected(null)
+  }
+
+  return <>
+    <header><h1>Historial de acciones</h1><button className="secondary" onClick={() => setReload(value => value + 1)}>Actualizar</button></header>
+    <section className="panel">
+      <h2>Buscar acciones</h2>
+      <div className="history-filters">
+        <label>Usuario o recurso<input type="search" value={filters.search} onChange={event => changeFilter('search', event.target.value)} /></label>
+        <label>Acción<select value={filters.accion} onChange={event => changeFilter('accion', event.target.value)}>
+          <option value="">Todas</option>{Object.entries(actions).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
+        </select></label>
+        <label>Recurso<select value={filters.entidad} onChange={event => changeFilter('entidad', event.target.value)}>
+          <option value="">Todos</option>{['ticket', 'comentario', 'empresa', 'categoria', 'tecnico', 'usuario', 'grupo'].map(value => <option key={value} value={value}>{value}</option>)}
+        </select></label>
+        <label>ID del registro<input value={filters.registro} onChange={event => changeFilter('registro', event.target.value)} /></label>
+        <label>Desde<input type="date" value={filters.desde} onChange={event => changeFilter('desde', event.target.value)} /></label>
+        <label>Hasta<input type="date" value={filters.hasta} onChange={event => changeFilter('hasta', event.target.value)} /></label>
+      </div>
+    </section>
+    {error && <div role="alert" className="alert error">{error}</div>}
+    <section className="panel" aria-busy={loading}>
+      <h2>Acciones registradas</h2>
+      {loading ? <p className="center" role="status">Cargando historial…</p> : <div className="table-wrap">
+        <table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Recurso</th><th>Resultado</th><th>Detalle</th></tr></thead>
+          <tbody>{data.results.map(event => <tr key={event.id}>
+            <td>{new Date(event.fecha).toLocaleString('es-CL')}</td>
+            <td>{event.usuario}</td><td>{actions[event.accion] || event.accion}</td>
+            <td>{event.entidad} {event.registro && `#${event.registro}`}</td>
+            <td>{event.resultado} · {event.codigo_http}</td>
+            <td><button className="link" onClick={() => setSelected(event)}>Ver #{event.id}</button></td>
+          </tr>)}</tbody>
+        </table>
+        {!data.results.length && <p className="empty">No hay acciones para estos filtros.</p>}
+      </div>}
+      <div className="actions history-pagination">
+        <button className="secondary" disabled={loading || page === 1} onClick={() => setPage(value => value - 1)}>Anterior</button>
+        <span>Página {page} · {data.count} acciones</span>
+        <button className="secondary" disabled={loading || !data.next} onClick={() => setPage(value => value + 1)}>Siguiente</button>
+      </div>
+    </section>
+    {selected && <section className="panel history-detail">
+      <h2>Acción #{selected.id}</h2>
+      <dl>
+        <div><dt>Usuario y rol</dt><dd>{selected.usuario} · {selected.rol}</dd></div>
+        <div><dt>Origen e IP</dt><dd>{selected.origen} · {selected.ip || 'Sin identificar'}</dd></div>
+        <div><dt>Solicitud</dt><dd>{selected.solicitud}</dd></div>
+        <div><dt>Ruta</dt><dd>{selected.metodo} {selected.ruta}</dd></div>
+      </dl>
+      <p>Campos afectados · {selected.campos.join(', ') || 'Sin cambios de campos'}</p>
+      <div className="grid two">
+        <div><h3>Valores anteriores</h3><pre>{JSON.stringify(selected.anterior, null, 2)}</pre></div>
+        <div><h3>Valores nuevos</h3><pre>{JSON.stringify(selected.nuevo, null, 2)}</pre></div>
+      </div>
+      <button className="secondary" onClick={() => setSelected(null)}>Cerrar detalle</button>
+    </section>}
+  </>
+}
+
 function AppRoutes() {
   return <Routes>
     <Route path="/login" element={<Login />} />
@@ -156,6 +244,7 @@ function AppRoutes() {
         <Route path="/categorias" element={<Masters type="categorias" />} />
         <Route path="/tecnicos" element={<Masters type="tecnicos" />} />
         <Route path="/reporte" element={<Report />} />
+        <Route path="/historial" element={<History />} />
       </Route>
     </Routes></Layout></Protected>} />
   </Routes>

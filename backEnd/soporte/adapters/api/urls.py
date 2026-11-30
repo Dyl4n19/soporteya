@@ -1,5 +1,6 @@
 from django.urls import include, path, re_path
 from rest_framework.routers import DefaultRouter
+from auditoria.views import HistorialView
 
 from .views import CategoriaViewSet, ComentarioViewSet, EmpresaViewSet, TecnicoViewSet, TicketViewSet, api_not_found, csrf_view, login_view, logout_view, me_view, reporte_view
 
@@ -10,6 +11,7 @@ router.register("tecnicos", TecnicoViewSet, basename="tecnicomodel")
 router.register("tickets", TicketViewSet, basename="ticket")
 
 urlpatterns = [
+    path("historial/", HistorialView.as_view(), name="historial"),
     path("tickets/<int:ticket_pk>/comentarios/", ComentarioViewSet.as_view({"get": "list", "post": "create"}),
          name="comentario-list"),
     path("tickets/<int:ticket_pk>/comentarios/<int:numero>/",

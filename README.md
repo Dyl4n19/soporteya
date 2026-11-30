@@ -152,6 +152,25 @@ En un despliegue con TLS, configura el certificado en el servidor web, registra 
 
 **Firewall de Windows.** La regla opcional bloquea conexiones TCP entrantes a los puertos de desarrollo `5173` y `8000` en el perfil de red público. Desde la raíz se puede previsualizar con `.\backEnd\scripts\firewall_windows.ps1 -WhatIf`. Para aplicarla, ejecuta el script en PowerShell como administrador. La opción `-Quitar` retira la regla del proyecto. [Reglas del Firewall de Windows](https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule).
 
+## Historial de acciones
+
+El supervisor puede consultar **Historial** en la barra de navegación. Permite buscar por usuario o recurso, filtrar por acción, entidad, ID y fechas, recorrer páginas y abrir el detalle de cada evento.
+
+Se registran altas, modificaciones, eliminaciones y cambios de estado de las cinco entidades realizados desde la web o Django Admin, además de login, logout, accesos rechazados y cambios de grupos y permisos. Cada evento identifica al usuario, rol, fecha, IP, recurso, registro y solicitud. Los valores anteriores y nuevos incluyen los campos de control, como estado, prioridad, asignación y permisos. Para textos, correos, RUT y contraseñas se registra el nombre del campo modificado.
+
+El registro comienza al instalar esta versión. Las operaciones directas por SQL y los comandos de terminal quedan fuera del historial de peticiones. Los eventos confirmados se generan después del commit de su operación; un rollback descarta los cambios pendientes de registrar.
+
+El historial se guarda en SQLite junto con las tablas internas de Django. API y administrador ofrecen consulta de solo lectura. Quien administra el archivo de la base conserva acceso directo a sus datos. Oracle y SQLite tienen transacciones independientes; si falla el guardado del historial después del commit de negocio, se registra el error en el servidor con el identificador de solicitud para investigarlo.
+
+Para actualizar la base y comprobarlo desde `backEnd`:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate --database default
+.\.venv\Scripts\python.exe -m pytest -q soporte/tests/test_historial.py
+```
+
+La consulta REST es `GET /api/historial/` y requiere el rol `SUPERVISOR`. Acepta `search`, `accion`, `entidad`, `registro`, `desde`, `hasta`, `page` y `page_size`. Las fechas se interpretan según la zona horaria del proyecto. La respuesta usa la paginación habitual y la cabecera `X-Request-ID` identifica la petición. El superusuario también puede consultar los eventos en Django Admin.
+
 ## API principal
 
 - `GET /api/auth/csrf/`
