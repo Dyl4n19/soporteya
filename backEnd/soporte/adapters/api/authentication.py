@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
+from rest_framework.exceptions import AuthenticationFailed
 
 
 def login_locked(request, original_response, credentials):
@@ -22,5 +23,12 @@ class CookieTokenAuthentication(TokenAuthentication):
             result = super().authenticate(request)
         if result is not None:
             SessionAuthentication().enforce_csrf(request)
+            from soporteya_project.sesiones import MENSAJE_VENCIMIENTO, comprobar_acceso
+
+            user, credential = result
+            state = comprobar_acceso(request._request, user, credential.key, "token",
+                                    renovar=request.path != "/api/auth/admin-session/")
+            if state is None:
+                raise AuthenticationFailed(MENSAJE_VENCIMIENTO)
         return result
 

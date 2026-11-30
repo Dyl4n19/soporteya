@@ -19,7 +19,7 @@ class HistorialQuerySerializer(serializers.Serializer):
     search = serializers.CharField(required=False, default="", max_length=150)
     accion = serializers.ChoiceField(
         choices=["CREAR", "MODIFICAR", "ELIMINAR", "CAMBIAR_ESTADO", "CAMBIAR_PERMISOS",
-                 "LOGIN", "LOGOUT", "LOGIN_FALLIDO", "ACCESO_RECHAZADO", "SOLICITUD_FALLIDA"],
+                 "LOGIN", "LOGOUT", "LOGIN_FALLIDO", "ACCESO_RECHAZADO", "SOLICITUD_FALLIDA", "SESION_VENCIDA"],
         required=False,
     )
     entidad = serializers.CharField(required=False, max_length=64)

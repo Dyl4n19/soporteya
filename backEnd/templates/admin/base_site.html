@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrahead %}
+{{ block.super }}
+{% if user.is_authenticated and user.is_superuser %}
+<link rel="stylesheet" href="{% static 'auditoria/idle-session.css' %}">
+<script type="module" src="{% static 'auditoria/admin-session.js' %}"></script>
+{% endif %}
+{% endblock %}

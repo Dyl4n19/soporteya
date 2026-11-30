@@ -1,0 +1,5 @@
+{% extends "admin/login.html" %}
+{% block content %}
+{% if request.GET.expired %}<p class="errornote">Tu sesión venció por inactividad. Inicia sesión nuevamente.</p>{% endif %}
+{{ block.super }}
+{% endblock %}

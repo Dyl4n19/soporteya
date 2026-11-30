@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, ensureCsrf } from './api'
+import { watchAdminSession } from '../../backEnd/auditoria/static/auditoria/idle-session'
+import '../../backEnd/auditoria/static/auditoria/idle-session.css'
 
 const AuthContext = createContext(null)
 const useAuth = () => useContext(AuthContext)
@@ -8,15 +10,24 @@ const useAuth = () => useContext(AuthContext)
 function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined)
   useEffect(() => { ensureCsrf().then(() => api('/auth/me/')).then(setUser).catch(() => setUser(null)) }, [])
+  useEffect(() => {
+    if (!user) return
+    return watchAdminSession({
+      read: () => api('/auth/admin-session/'),
+      renew: () => api('/auth/admin-session/', { method: 'POST' }),
+      expired: () => window.location.assign('/login?expired=1'),
+    })
+  }, [user])
   const value = useMemo(() => ({ user, async login(username, password) { await ensureCsrf(); setUser(await api('/auth/login/', { method: 'POST', body: JSON.stringify({ username, password }) })) }, async logout() { await api('/auth/logout/', { method: 'POST' }); setUser(null) } }), [user])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 function Login() {
+  const location = useLocation()
   const { user, login } = useAuth(); const nav = useNavigate(); const [form, setForm] = useState({ username: '', password: '' }); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
   if (user) return <Navigate to="/" />
   async function submit(e) { e.preventDefault(); setLoading(true); setError(''); try { await login(form.username, form.password); nav('/') } catch (e) { setError(e.message) } finally { setLoading(false) } }
-  return <main className="login-shell"><section className="login-card"><div className="brand-mark">SY</div><h1>SoporteYa</h1><p>Centro de gestión de soporte TI</p><form onSubmit={submit}><label>Usuario<input required value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} /></label><label>Contraseña<input required type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /></label>{error && <div className="alert error">{error}</div>}<button disabled={loading}>{loading ? 'Ingresando…' : 'Ingresar'}</button></form></section></main>
+  return <main className="login-shell"><section className="login-card"><div className="brand-mark">SY</div><h1>SoporteYa</h1><p>Centro de gestión de soporte TI</p><form onSubmit={submit}>{location.search.includes('expired=1') && <p role="status">Tu sesión venció por inactividad. Inicia sesión nuevamente.</p>}<label>Usuario<input required value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} /></label><label>Contraseña<input required type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /></label>{error && <div className="alert error">{error}</div>}<button disabled={loading}>{loading ? 'Ingresando…' : 'Ingresar'}</button></form></section></main>
 }
 
 function Protected({ children }) { const { user } = useAuth(); if (user === undefined) return <div className="center">Cargando sesión…</div>; return user ? children : <Navigate to="/login" /> }
@@ -154,7 +165,7 @@ function History() {
     CREAR: 'Crear', MODIFICAR: 'Modificar', ELIMINAR: 'Eliminar', CAMBIAR_ESTADO: 'Cambiar estado',
     CAMBIAR_PERMISOS: 'Cambiar permisos', LOGIN: 'Iniciar sesión', LOGOUT: 'Cerrar sesión',
     LOGIN_FALLIDO: 'Intento de acceso fallido', ACCESO_RECHAZADO: 'Acceso rechazado',
-    SOLICITUD_FALLIDA: 'Solicitud fallida',
+    SOLICITUD_FALLIDA: 'Solicitud fallida', SESION_VENCIDA: 'Sesión vencida por inactividad',
   }
   useEffect(() => {
     let active = true

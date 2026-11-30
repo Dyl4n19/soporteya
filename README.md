@@ -152,6 +152,21 @@ En un despliegue con TLS, configura el certificado en el servidor web, registra 
 
 **Firewall de Windows.** La regla opcional bloquea conexiones TCP entrantes a los puertos de desarrollo `5173` y `8000` en el perfil de red público. Desde la raíz se puede previsualizar con `.\backEnd\scripts\firewall_windows.ps1 -WhatIf`. Para aplicarla, ejecuta el script en PowerShell como administrador. La opción `-Quitar` retira la regla del proyecto. [Reglas del Firewall de Windows](https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule).
 
+## Inactividad del administrador
+
+Las cuentas con `is_superuser=True`, incluida `admin`, tienen un límite de 10 minutos de inactividad. Al llegar al minuto 9 se muestra un aviso con el botón **Continuar sesión**. Confirmarlo renueva el plazo si el acceso sigue vigente.
+
+El control se aplica tanto a la aplicación React como al panel de Django. La navegación y las operaciones autenticadas renuevan la actividad. Mientras se escribe o interactúa en la página, el navegador comunica actividad como máximo una vez cada 30 segundos. Las consultas automáticas de estado cada 15 segundos verifican el plazo sin renovarlo.
+
+Django comprueba el vencimiento antes de permitir nuevas operaciones. Al vencer, invalida el token o la sesión correspondiente, solicita un nuevo login y registra **Sesión vencida por inactividad** en el historial. El token de la API es compartido por los navegadores de la misma cuenta; al iniciar sesión nuevamente como administrador se genera uno nuevo. El panel Django controla cada sesión por separado.
+
+El control comienza en el siguiente acceso para las credenciales que ya estaban abiertas al actualizar el proyecto. Las cuentas de supervisor y técnico mantienen su comportamiento de acceso. Para comprobarlo con tiempos simulados, ejecuta desde `backEnd`:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate --database default
+.\.venv\Scripts\python.exe -m pytest -q soporte/tests/test_admin_idle.py
+```
+
 ## Historial de acciones
 
 El supervisor puede consultar **Historial** en la barra de navegación. Permite buscar por usuario o recurso, filtrar por acción, entidad, ID y fechas, recorrer páginas y abrir el detalle de cada evento.

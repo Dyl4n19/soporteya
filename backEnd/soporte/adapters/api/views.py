@@ -21,6 +21,7 @@ from soporte.adapters.api.serializers import (CategoriaInputSerializer, Categori
     TicketInputSerializer, TicketOutputSerializer, TicketQuerySerializer, TicketUpdateSerializer)
 from soporte.application.exceptions import NotFoundError
 from soporte.container import categorias, comentarios, empresas, tecnicos, tickets
+from soporteya_project.sesiones import MENSAJE_VENCIMIENTO, comprobar_acceso, iniciar_acceso
 
 
 class MasterViewSet(viewsets.GenericViewSet):
@@ -240,7 +241,10 @@ def login_view(request):
     if not user:
         return Response({"message": "Credenciales incorrectas", "field": "username"}, status=400)
     login(request._request, user)
+    if user.is_superuser:
+        Token.objects.filter(user=user).delete()
     token, _ = Token.objects.get_or_create(user=user)
+    iniciar_acceso(user, token.key, "token")
     response = Response({"username": user.username, "name": user.get_full_name(), "role": user_role(user),
                          "csrfToken": get_token(request)})
     response.set_cookie(settings.TOKEN_COOKIE_NAME, token.key, httponly=True,
@@ -262,6 +266,16 @@ def logout_view(request):
     response = Response(status=204)
     response.delete_cookie(settings.TOKEN_COOKIE_NAME)
     return response
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def admin_activity_view(request):
+    state = comprobar_acceso(request._request, request.user, request.auth.key, "token",
+                             renovar=request.method == "POST")
+    if state is None:
+        return Response({"message": MENSAJE_VENCIMIENTO, "field": None}, status=401)
+    return Response(state)
 
 
 @api_view(["GET"])

@@ -64,6 +64,9 @@ def eliminado(sender, instance, using, **kwargs):
 
 @receiver(user_logged_in, dispatch_uid="auditoria_login")
 def acceso(sender, request, user, **kwargs):
+    from soporteya_project.sesiones import iniciar_acceso
+
+    iniciar_acceso(user, request.session.session_key, "sesion")
     registrar("LOGIN", "usuario", user.pk, actor=identidad(user))
 
 

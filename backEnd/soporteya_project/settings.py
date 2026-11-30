@@ -49,6 +49,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "soporteya_project.sesiones.AdminIdleMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
@@ -57,7 +58,7 @@ MIDDLEWARE = [
 ROOT_URLCONF = "soporteya_project.urls"
 TEMPLATES = [{
     "BACKEND": "django.template.backends.django.DjangoTemplates",
-    "DIRS": [],
+    "DIRS": [BASE_DIR / "templates"],
     "APP_DIRS": True,
     "OPTIONS": {"context_processors": [
         "django.template.context_processors.request",
@@ -150,4 +151,6 @@ SESSION_COOKIE_SECURE = HTTPS_ONLY
 CSRF_COOKIE_SECURE = HTTPS_ONLY
 TOKEN_COOKIE_SECURE = HTTPS_ONLY or os.getenv("TOKEN_COOKIE_SECURE", "False").lower() == "true"
 TOKEN_COOKIE_SAMESITE = "Lax"
+ADMIN_IDLE_TIMEOUT_SECONDS = 600
+ADMIN_IDLE_WARNING_SECONDS = 60
 

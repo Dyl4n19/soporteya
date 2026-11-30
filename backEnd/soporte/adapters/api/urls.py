@@ -1,6 +1,7 @@
 from django.urls import include, path, re_path
 from rest_framework.routers import DefaultRouter
 from auditoria.views import HistorialView
+from .views import admin_activity_view
 
 from .views import CategoriaViewSet, ComentarioViewSet, EmpresaViewSet, TecnicoViewSet, TicketViewSet, api_not_found, csrf_view, login_view, logout_view, me_view, reporte_view
 
@@ -20,6 +21,7 @@ urlpatterns = [
     path("auth/csrf/", csrf_view),
     path("auth/login/", login_view),
     path("auth/me/", me_view),
+    path("auth/admin-session/", admin_activity_view),
     path("auth/logout/", logout_view),
     path("reportes/soporte/", reporte_view),
     path("", include(router.urls)),

@@ -1,8 +1,17 @@
 import uuid
 
 from django.core.exceptions import ValidationError
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+
+class ActividadAcceso(models.Model):
+    clave = models.CharField(max_length=64, primary_key=True)
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    canal = models.CharField(max_length=10)
+    ultimo = models.DateTimeField(default=timezone.now)
+    vencido = models.BooleanField(default=False)
 
 
 class Evento(models.Model):
