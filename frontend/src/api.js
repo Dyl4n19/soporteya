@@ -17,3 +17,15 @@ export async function api(path, options = {}) {
 
 export async function ensureCsrf() { return api('/auth/csrf/') }
 
+export async function apiAll(path) {
+  const rows = []
+  let page = 1
+  while (true) {
+    const separator = path.includes('?') ? '&' : '?'
+    const data = await api(`${path}${separator}page=${page}&page_size=100`)
+    rows.push(...data.results)
+    if (!data.next) return rows
+    page += 1
+  }
+}
+

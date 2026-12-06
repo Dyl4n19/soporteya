@@ -38,6 +38,10 @@ Pasaron **166 pruebas**. La colección ejecutó **101 solicitudes HTTP y 281 com
 
 En Oracle se comprobaron las cinco listas, el reporte y seis casos con una transacción temporal, entre ellos el RUT duplicado y el conflicto de SLA. Después de revertir la transacción había cinco registros en cada tabla. [Evidencia de Oracle](docs/evidencias/semana5_oracle.json).
 
+## Avance de semana 6 — Interfaz web
+
+La interfaz incluye login y logout, rutas por rol, mantenedores de las tres maestras, operación de tickets con comentarios y estados, mensajes de error de la API en formularios y pantalla del reporte SLA. Los listados de tickets y maestras tienen búsqueda y paginación. [Guía de semana 6](docs/semana_6.md).
+
 ## Tecnologías requeridas
 
 - Python 3.12+

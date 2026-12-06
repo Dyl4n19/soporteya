@@ -99,3 +99,7 @@ Entrega individual. Integrante: Dylan Ortiz; el historial de Git utiliza el nomb
 - Al revisar el resultado inicial se incorporaron el token por cabecera, el conflicto de R3 y el control de acceso a los catálogos. La explicación y la demostración corresponden al estudiante.
 - En Oracle, las cinco listas y el reporte devolvieron `200`. Se probó en una transacción el formato del RUT, el duplicado, la creación con detalle, el conflicto de R3 y el comentario inválido. El rollback conservó cinco registros en cada tabla. [Evidencia](evidencias/semana5_oracle.json).
 
+## Semana 6 — Interfaz web
+
+- 6 de diciembre de 2026. Se completaron búsqueda y páginas en tickets y maestras, carga completa de catálogos en el formulario y mensajes de error de la API con identificación del campo.
+- Se revisaron login, rutas por rol, logout, detalle y estados del ticket y reporte SLA. [Guía de demostración](semana_6.md).
