@@ -10,6 +10,8 @@
 
 Desde el detalle de un ticket, el botón **Guardar / imprimir PDF** abre el cuadro de impresión del navegador. Selecciona **Guardar como PDF** como destino. La vista imprimible incluye los datos y comentarios del ticket; oculta el menú y los controles de edición.
 
+El sistema avisa cuando a un ticket activo le queda como máximo el 25 % de su SLA. El resumen muestra el total y destaca esos tickets; en las listas y el detalle aparecen como **Por vencer**. Los que ya superaron el plazo se muestran como **Vencido**. Los tickets resueltos y cerrados no generan este aviso.
+
 ## Demostración
 
 Desde dos terminales en la raíz del proyecto:

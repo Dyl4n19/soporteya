@@ -287,6 +287,8 @@ header .button, header .badge { flex: none; }
 .stats article:nth-child(2) { border-top-color: #c9943c; }
 .stats article:nth-child(3) { border-top-color: #6f9274; }
 .stats article:last-child { border-top-color: #5e768a; }
+.stats article.sla-stat { border-top-color: #c47c28; background: linear-gradient(#fffdf8, #fff0d4); }
+.stats article.sla-stat strong { color: #8a4c0b; }
 .stats small { display: block; color: #486275; font-size: .9rem; font-weight: bold; }
 .stats strong { display: block; margin-top: 2px; color: #244c66; font: bold 2.05rem/1.14 var(--display); font-variant-numeric: tabular-nums; }
 
@@ -341,6 +343,10 @@ tbody tr:hover { background: #fff4d9; }
 .badge.media { border-color: #d5bf7f; background: #fff2ca; color: #745318; }
 .badge.alta { border-color: #d8af8c; background: #fae7d4; color: #86461c; }
 .badge.critica { border-color: #d49c97; background: #fae1df; color: #8b302e; }
+.badge.sla-warning { border-color: #d8a34a; background: #fff0c9; color: #81500b; }
+.badge.sla-overdue { border-color: #cf8c82; background: #fae4df; color: #8c3027; }
+.sla-alert { border-color: #d8a34a; background: #fffaf0; }
+.sla-alert > p { margin: 0 0 12px; color: #744c15; }
 
 .filters {
   display: flex;
