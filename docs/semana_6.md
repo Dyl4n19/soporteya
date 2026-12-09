@@ -8,6 +8,8 @@
 | Errores de la API en formularios | El cliente conserva `message` y `field`; el ingreso, el formulario de ticket y los formularios de maestras muestran el mensaje y el nombre del campo. Los errores de operaciones del detalle también aparecen en pantalla. |
 | Pantalla del reporte | `Reporte SLA` muestra los tickets vencidos con su prioridad real y el promedio de resolución por técnico. Acceso reservado al supervisor. |
 
+Desde el detalle de un ticket, el botón **Guardar / imprimir PDF** abre el cuadro de impresión del navegador. Selecciona **Guardar como PDF** como destino. La vista imprimible incluye los datos y comentarios del ticket; oculta el menú y los controles de edición.
+
 ## Demostración
 
 Desde dos terminales en la raíz del proyecto:

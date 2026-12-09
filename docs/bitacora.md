@@ -103,3 +103,4 @@ Entrega individual. Integrante: Dylan Ortiz; el historial de Git utiliza el nomb
 
 - 6 de diciembre de 2026. Se completaron búsqueda y páginas en tickets y maestras, carga completa de catálogos en el formulario y mensajes de error de la API con identificación del campo.
 - Se revisaron login, rutas por rol, logout, detalle y estados del ticket y reporte SLA. [Guía de demostración](semana_6.md).
+- El detalle del ticket incorpora una vista de impresión para guardar sus datos y comentarios como PDF desde el navegador.

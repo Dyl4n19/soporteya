@@ -40,7 +40,7 @@ En Oracle se comprobaron las cinco listas, el reporte y seis casos con una trans
 
 ## Avance de semana 6 — Interfaz web
 
-La interfaz incluye login y logout, rutas por rol, mantenedores de las tres maestras, operación de tickets con comentarios y estados, mensajes de error de la API en formularios y pantalla del reporte SLA. Los listados de tickets y maestras tienen búsqueda y paginación. [Guía de semana 6](docs/semana_6.md).
+La interfaz incluye login y logout, rutas por rol, mantenedores de las tres maestras, operación de tickets con comentarios y estados, mensajes de error de la API en formularios y pantalla del reporte SLA. Los listados de tickets y maestras tienen búsqueda y paginación. El detalle permite imprimir un ticket o guardarlo como PDF desde el navegador. [Guía de semana 6](docs/semana_6.md).
 
 ## Tecnologías requeridas
 

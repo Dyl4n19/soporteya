@@ -304,6 +304,7 @@ header .button, header .badge { flex: none; }
 }
 
 .detail-grid { grid-template-columns: minmax(0, 1.7fr) minmax(228px, 1fr); align-items: start; }
+.ticket-header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
 .master-grid { grid-template-columns: minmax(0, 1.6fr) minmax(248px, .8fr); align-items: start; }
 .master-grid > .panel:first-child, .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .94rem; }
@@ -520,5 +521,18 @@ nav a[href="/historial"]::before {
   input, textarea, select { font-size: 16px; }
   th, td { padding: 8px; }
   .table-wrap, .master-grid > .panel:first-child { scrollbar-color: #849dab #e3ebef; scrollbar-width: thin; }
+}
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body, .app-shell, .content { min-width: 0; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: #fff; box-shadow: none; }
+  .app-shell > aside, .print-hide, .ticket-header-actions .badge { display: none !important; }
+  .content > header { margin: 0 0 16px; padding: 0 0 12px; }
+  .ticket-print .detail-grid { grid-template-columns: 1fr; gap: 0; }
+  .ticket-print .panel { break-inside: avoid; box-shadow: none; }
+  .ticket-print .panel > h2:first-child { background: #e8eef1 !important; color: #173f58 !important; text-shadow: none; border-color: #9aabb5; print-color-adjust: exact; }
+  .ticket-print .timeline article { break-inside: avoid; border-left-color: #688ca0; print-color-adjust: exact; }
+  .ticket-print p, .ticket-print dd, .ticket-print dt, .ticket-print small { color: #172b37; }
+  a { color: #172b37; text-decoration: none; }
 }
 
