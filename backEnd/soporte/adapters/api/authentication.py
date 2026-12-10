@@ -6,6 +6,12 @@ from rest_framework.exceptions import AuthenticationFailed
 
 def login_locked(request, original_response, credentials):
     message = "Demasiados intentos de acceso. Vuelve a intentarlo más tarde."
+    from auditoria.registro import registrar
+
+    username = str(credentials.get("username") or credentials.get("user") or "")[:150]
+    registrar("LOGIN_BLOQUEADO", "usuario", actor={
+        "usuario_id": None, "usuario": username or "Anónimo", "rol": "SIN_ROL",
+    })
     if request.path_info.startswith("/api/"):
         response = JsonResponse({"message": message, "field": None}, status=429)
     else:

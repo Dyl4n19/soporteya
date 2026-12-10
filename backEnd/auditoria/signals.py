@@ -77,7 +77,10 @@ def salida(sender, request, user, **kwargs):
 
 @receiver(user_login_failed, dispatch_uid="auditoria_login_fallido")
 def acceso_fallido(sender, credentials, request, **kwargs):
-    registrar("LOGIN_FALLIDO", "usuario")
+    username = str(credentials.get("username") or credentials.get("user") or "")[:150]
+    registrar("LOGIN_FALLIDO", "usuario", actor={
+        "usuario_id": None, "usuario": username or "Anónimo", "rol": "SIN_ROL",
+    })
 
 
 @receiver(m2m_changed, sender=User.groups.through, dispatch_uid="auditoria_roles")

@@ -35,7 +35,7 @@ class HistorialMiddleware:
             eventos = []
             for event in state["eventos"]:
                 resultado = "CONFIRMADO"
-                if event["accion"] in ("ACCESO_RECHAZADO", "SOLICITUD_FALLIDA", "LOGIN_FALLIDO"):
+                if event["accion"] in ("ACCESO_RECHAZADO", "SOLICITUD_FALLIDA", "LOGIN_FALLIDO", "LOGIN_BLOQUEADO"):
                     resultado = "RECHAZADO"
                 eventos.append(Evento(
                     **event, solicitud=solicitud, metodo=request.method, ruta=request.path_info[:512],
