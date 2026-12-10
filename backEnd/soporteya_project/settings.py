@@ -77,6 +77,8 @@ DATABASES = {
 }
 
 BUSINESS_DB_ENGINE = os.getenv("BUSINESS_DB_ENGINE", "oracle").lower()
+FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
+FIREBASE_SERVICE_ACCOUNT_FILE = os.getenv("FIREBASE_SERVICE_ACCOUNT_FILE", "")
 if BUSINESS_DB_ENGINE == "sqlite":
     DATABASES["negocio"] = {
         "ENGINE": "django.db.backends.sqlite3",

@@ -110,6 +110,36 @@ En una instalación nueva, guarda la clave generada en `DJANGO_SECRET_KEY` en el
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
+## Respaldo de Oracle en Firestore
+
+Oracle continúa siendo la base principal. Firestore guarda una copia de recuperación de las cinco tablas de negocio; la aplicación no cambia automáticamente a Firestore si Oracle deja de responder.
+
+1. Crea un proyecto Firebase y activa Cloud Firestore en modo nativo.
+2. En la configuración del proyecto, genera una clave privada de cuenta de servicio y guarda el archivo JSON en la raíz del proyecto como `firebase-service-account.json`. No lo subas a GitHub.
+3. Completa `.env` con el ID del proyecto Firebase y la ruta del JSON:
+
+```dotenv
+FIREBASE_PROJECT_ID=tu-id-de-proyecto
+FIREBASE_SERVICE_ACCOUNT_FILE=firebase-service-account.json
+```
+
+4. Instala las dependencias y genera una copia desde `backEnd`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py backup_oracle_firestore
+```
+
+El comando muestra el identificador de la copia y el total exportado por tabla. Guarda ese identificador para restaurar. Las copias incompletas quedan marcadas como `FAILED` y no se aceptan para restauración.
+
+Para recuperar en un esquema Oracle vacío, configura sus datos en `.env`, ejecuta `backEnd/sql/01_crear_tablas.sql` en el esquema de destino y no ejecutes `02_datos_ejemplo.sql`. Luego, desde `backEnd`, ejecuta:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py restore_oracle_firestore ID_DE_LA_COPIA
+```
+
+La restauración exige que las cinco tablas estén vacías y no sobrescribe registros existentes. Esta copia permite recuperar los datos en Oracle; por sí sola no mantiene el sitio operando mientras Oracle está fuera de servicio.
+
 ## Ejecutar el frontend
 
 ```powershell
