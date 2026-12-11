@@ -15,4 +15,5 @@ frontend/dist/
 firebase-service-account*.json
 firebase-adminsdk*.json
 backups/
+backEnd/.feriados_cache/
 

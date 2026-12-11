@@ -5,7 +5,8 @@ from datetime import datetime, timezone
 from soporte.application.exceptions import InvalidStateError, RuleViolationError
 from soporte.application.use_cases.comentario_use_cases import ComentarioUseCases
 from soporte.domain.entities import Ticket
-from soporte.domain.ports import (CategoriaRepositoryPort, ComentarioRepositoryPort,
+from soporte.domain.calendario import horas_habiles_entre, sumar_horas_habiles
+from soporte.domain.ports import (CalendarioFeriadosPort, CategoriaRepositoryPort, ComentarioRepositoryPort,
                                  EmpresaRepositoryPort, TecnicoRepositoryPort, TicketRepositoryPort, UnitOfWorkPort)
 
 
@@ -23,13 +24,32 @@ class TicketUseCases:
 
     def __init__(self, ticket_repository: TicketRepositoryPort, empresa_repository: EmpresaRepositoryPort,
                  tecnico_repository: TecnicoRepositoryPort, comentario_repository: ComentarioRepositoryPort,
-                 categoria_repository: CategoriaRepositoryPort, unit_of_work: UnitOfWorkPort):
+                 categoria_repository: CategoriaRepositoryPort, unit_of_work: UnitOfWorkPort,
+                 calendario_feriados: CalendarioFeriadosPort | None = None):
         self.tickets = ticket_repository
         self.empresas = empresa_repository
         self.tecnicos = tecnico_repository
         self.comentarios = comentario_repository
         self.categorias = categoria_repository
         self.unit_of_work = unit_of_work
+        self.calendario_feriados = calendario_feriados
+
+    def es_feriado(self, dia) -> bool:
+        return self.calendario_feriados.es_feriado(dia) if self.calendario_feriados else False
+
+    def fecha_vencimiento(self, ticket: Ticket, horas_sla: int):
+        return sumar_horas_habiles(ticket.fecha_creacion, horas_sla, self.es_feriado)
+
+    def sla_vencido(self, ticket: Ticket, horas_sla: int, ahora: datetime, fecha_limite=None) -> bool:
+        fecha_limite = fecha_limite or self.fecha_vencimiento(ticket, horas_sla)
+        return self.esta_vencido(ticket, horas_sla, ahora, self.es_feriado, fecha_limite)
+
+    def sla_por_vencer(self, ticket: Ticket, horas_sla: int, ahora: datetime, fecha_limite=None) -> bool:
+        if ticket.estado in {"RESUELTO", "CERRADO"} or ticket.fecha_creacion is None:
+            return False
+        fecha_limite = fecha_limite or self.fecha_vencimiento(ticket, horas_sla)
+        restante = horas_habiles_entre(ahora, fecha_limite, self.es_feriado)
+        return 0 < restante <= horas_sla * 0.25
 
     def listar(self, **query) -> list[Ticket]:
         return self.tickets.list(**query)
@@ -53,7 +73,9 @@ class TicketUseCases:
             data["empresa_nombre"] = companies[ticket.id_empresa].razon_social
             data["categoria_nombre"] = categories[ticket.id_categoria].nombre
             data["horas_sla"] = categories[ticket.id_categoria].horas_sla
-            data["vencido"] = self.esta_vencido(ticket, data["horas_sla"], ahora)
+            data["fecha_vencimiento"] = self.fecha_vencimiento(ticket, data["horas_sla"])
+            data["vencido"] = self.sla_vencido(ticket, data["horas_sla"], ahora, data["fecha_vencimiento"])
+            data["sla_por_vencer"] = self.sla_por_vencer(ticket, data["horas_sla"], ahora, data["fecha_vencimiento"])
             data["tecnico_nombre"] = technicians[ticket.id_tecnico].nombre if ticket.id_tecnico else None
             data["comentarios"] = [asdict(comment) for comment in self.comentarios.for_ticket(ticket.id_ticket)]
             result.append(data)
@@ -135,7 +157,7 @@ class TicketUseCases:
                 }, ticket_id)
             if "vencido" in data:
                 horas_sla = self.categorias.get(ticket.id_categoria).horas_sla
-                if data["vencido"] != self.esta_vencido(ticket, horas_sla, datetime.now(timezone.utc)):
+                if data["vencido"] != self.sla_vencido(ticket, horas_sla, datetime.now(timezone.utc)):
                     raise RuleViolationError("El vencimiento indicado no coincide con el SLA calculado del ticket", "vencido")
             return ticket
 
@@ -161,15 +183,18 @@ class TicketUseCases:
             self.tickets.delete(ticket_id)
 
     @staticmethod
-    def esta_vencido(ticket: Ticket, horas_sla: int, ahora: datetime) -> bool:
-        return (ticket.estado not in {"RESUELTO", "CERRADO"} and ticket.fecha_creacion is not None
-                and (ahora - ticket.fecha_creacion).total_seconds() > horas_sla * 3600)
+    def esta_vencido(ticket: Ticket, horas_sla: int, ahora: datetime, es_feriado=lambda dia: False,
+                     fecha_limite=None) -> bool:
+        if ticket.estado in {"RESUELTO", "CERRADO"} or ticket.fecha_creacion is None:
+            return False
+        fecha_limite = fecha_limite or sumar_horas_habiles(ticket.fecha_creacion, horas_sla, es_feriado)
+        return ahora > fecha_limite
 
     def vencidos(self, ahora: datetime | None = None) -> list[Ticket]:
         ahora = ahora or datetime.now(timezone.utc)
         categorias = {categoria.id_categoria: categoria for categoria in self.categorias.list()}
         return [ticket for ticket in self.tickets.list()
-                if self.esta_vencido(ticket, categorias[ticket.id_categoria].horas_sla, ahora)]
+                if self.sla_vencido(ticket, categorias[ticket.id_categoria].horas_sla, ahora)]
 
     def reporte(self):
         empresas = {empresa.id_empresa: empresa for empresa in self.empresas.list()}
@@ -180,6 +205,7 @@ class TicketUseCases:
                 "empresa": empresas[ticket.id_empresa].razon_social, "estado": ticket.estado, "prioridad": ticket.prioridad,
                 "horas_sla": categorias[ticket.id_categoria].horas_sla,
                 "fecha_creacion": ticket.fecha_creacion,
+                "fecha_vencimiento": self.fecha_vencimiento(ticket, categorias[ticket.id_categoria].horas_sla),
             } for ticket in self.vencidos()],
             "promedio_resolucion_por_tecnico": [
                 asdict(promedio) for promedio in self.tickets.average_resolution_by_technician()

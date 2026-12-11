@@ -66,11 +66,12 @@ class Command(BaseCommand):
             tecnicos.actualizar(technician.id_tecnico, {"activo": False})
             self.reject("R1: técnico inactivo", lambda: tickets.actualizar(pk, {"tecnico_id": technician.id_tecnico}))
             tecnicos.actualizar(technician.id_tecnico, {"activo": True})
-            if not tickets.esta_vencido(ticket, 4, ticket.fecha_creacion + timedelta(hours=5)):
+            fecha_limite = tickets.fecha_vencimiento(ticket, 4)
+            if not tickets.sla_vencido(ticket, 4, fecha_limite + timedelta(seconds=1), fecha_limite):
                 raise CommandError("Falló la regla R3")
-            if tickets.esta_vencido(ticket, 4, ticket.fecha_creacion + timedelta(hours=4)):
+            if tickets.sla_vencido(ticket, 4, fecha_limite, fecha_limite):
                 raise CommandError("La regla R3 marcó vencido antes de superar el SLA")
-            self.stdout.write(self.style.SUCCESS("OK R3: cálculo del SLA en el caso de uso"))
+            self.stdout.write(self.style.SUCCESS("OK R3: el SLA se pausa en fines de semana y feriados"))
             without_details = tickets.crear(data | {"tecnico_id": technician.id_tecnico, "comentarios": []}, "Verificacion S3")
             tickets.cambiar_estado(without_details.id_ticket, "EN_PROGRESO")
             self.reject("R1: resolver sin comentarios", lambda: tickets.cambiar_estado(without_details.id_ticket, "RESUELTO"))

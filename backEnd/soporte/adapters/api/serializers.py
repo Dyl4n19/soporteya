@@ -139,6 +139,8 @@ class TicketOutputSerializer(serializers.Serializer):
     categoria_nombre = serializers.CharField()
     horas_sla = serializers.IntegerField()
     vencido = serializers.BooleanField()
+    sla_por_vencer = serializers.BooleanField()
+    fecha_vencimiento = serializers.DateTimeField(allow_null=True)
     tecnico_id = serializers.IntegerField(allow_null=True)
     tecnico_nombre = serializers.CharField(allow_null=True)
     titulo = serializers.CharField()
@@ -161,6 +163,7 @@ class TicketVencidoSerializer(serializers.Serializer):
     prioridad = serializers.CharField()
     horas_sla = serializers.IntegerField()
     fecha_creacion = serializers.DateTimeField()
+    fecha_vencimiento = serializers.DateTimeField(allow_null=True)
 
 
 class PromedioResolucionSerializer(serializers.Serializer):

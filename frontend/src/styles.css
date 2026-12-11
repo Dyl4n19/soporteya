@@ -347,6 +347,22 @@ tbody tr:hover { background: #fff4d9; }
 .badge.sla-overdue { border-color: #cf8c82; background: #fae4df; color: #8c3027; }
 .sla-alert { border-color: #d8a34a; background: #fffaf0; }
 .sla-alert > p { margin: 0 0 12px; color: #744c15; }
+.holiday-card { overflow: hidden; padding: 0; border-color: #9eb9c7; background: linear-gradient(135deg, #fff 0%, #f3f8fa 100%); }
+.holiday-card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 17px; border-bottom: 1px solid #cfdee5; background: linear-gradient(110deg, #f7fbfd, #e8f1f5); }
+.holiday-card-header > div { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.holiday-icon { display: grid; flex: none; width: 42px; height: 42px; place-items: center; border: 1px solid #a6bfcb; border-radius: 50%; background: linear-gradient(#fff, #dce9ef); color: #376f91; font-size: 1.45rem; box-shadow: inset 0 1px #fff; }
+.holiday-card .eyebrow { margin-bottom: 1px; font-size: .68rem; }
+.holiday-card h2 { color: #173f58; font-size: 1.12rem; }
+.holiday-source { flex: none; padding: 4px 9px; border: 1px solid #bfd0d8; border-radius: 99px; background: #fff; color: #466a80; font-size: .72rem; font-weight: bold; }
+.holiday-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 0; padding: 13px 16px; list-style: none; }
+.holiday-list li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 9px; border: 1px solid #d6e2e8; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px #2345580d; }
+.holiday-list time { display: grid; flex: none; min-width: 51px; min-height: 42px; place-items: center; padding: 3px 5px; border: 1px solid #b8cbd5; border-radius: 3px; background: linear-gradient(#f9fcfd, #eaf2f6); color: #285875; font-size: .76rem; font-weight: bold; text-align: center; text-transform: capitalize; }
+.holiday-list li span { min-width: 0; color: #304e60; font-size: .9rem; font-weight: bold; overflow-wrap: anywhere; }
+.holiday-status { margin: 11px 16px 0; padding: 8px 10px; border-left: 3px solid #c18a34; background: #fff5dc; color: #704d17; font-size: .86rem; }
+.holiday-status.warning { border-left-color: #c18a34; }
+.holiday-empty { padding: 12px 16px; }
+.holiday-caption { padding: 0 16px 8px; color: #526d7b; font-size: .82rem; }
+.holiday-updated { display: block; padding: 0 16px 12px; color: #5b707d; font-size: .76rem; }
 
 .filters {
   display: flex;
@@ -503,6 +519,9 @@ nav a[href="/historial"]::before {
   .panel { --panel-pad: 12px; }
   .table-wrap, .master-grid > .panel:first-child { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   .ticket-header-actions { justify-content: flex-start; }
+  .holiday-card-header { padding: 12px; }
+  .holiday-list { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); padding: 10px 12px; }
+  .holiday-updated { padding-inline: 12px; }
 }
 
 @media (max-width: 560px) {
@@ -556,6 +575,12 @@ nav a[href="/historial"]::before {
   .login-card .brand-mark { margin-left: 12px; }
   .login-card h1 { font-size: 1.9rem; }
   .login-card form { padding-inline: 17px; }
+  .holiday-card-header { align-items: flex-start; gap: 8px; }
+  .holiday-card-header > div { gap: 8px; }
+  .holiday-icon { width: 36px; height: 36px; }
+  .holiday-card h2 { font-size: 1rem; }
+  .holiday-source { padding-inline: 7px; font-size: .65rem; }
+  .holiday-list { grid-template-columns: 1fr; }
 }
 
 .ticket-progress {

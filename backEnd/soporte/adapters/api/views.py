@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.middleware.csrf import get_token
 from django.http import JsonResponse
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status, viewsets
 from rest_framework.authtoken.models import Token
@@ -20,7 +21,7 @@ from soporte.adapters.api.serializers import (CategoriaInputSerializer, Categori
     ReporteSerializer, TecnicoInputSerializer, TecnicoOutputSerializer,
     TicketInputSerializer, TicketOutputSerializer, TicketQuerySerializer, TicketUpdateSerializer)
 from soporte.application.exceptions import NotFoundError
-from soporte.container import categorias, comentarios, empresas, tecnicos, tickets
+from soporte.container import calendario_feriados, categorias, comentarios, empresas, tecnicos, tickets
 from soporteya_project.sesiones import MENSAJE_VENCIMIENTO, comprobar_acceso, iniciar_acceso
 
 
@@ -282,6 +283,12 @@ def admin_activity_view(request):
 @permission_classes([IsAuthenticated, IsSupervisor])
 def reporte_view(request):
     return Response(ReporteSerializer(tickets.reporte()).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def feriados_view(request):
+    return Response(calendario_feriados.proximos(timezone.localdate(), cantidad=6))
 
 
 @csrf_exempt

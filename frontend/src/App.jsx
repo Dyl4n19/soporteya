@@ -24,15 +24,6 @@ function Pagination({ page, count, next, onPage, label }) {
   </div>
 }
 
-function slaNearLimit(ticket, now = Date.now()) {
-  if (ticket.vencido || ['RESUELTO', 'CERRADO'].includes(ticket.estado)) return false
-  const created = new Date(ticket.fecha_creacion).getTime()
-  const duration = Number(ticket.horas_sla) * 60 * 60 * 1000
-  if (!Number.isFinite(created) || !Number.isFinite(duration) || duration <= 0) return false
-  const elapsed = now - created
-  return elapsed >= duration * 0.75 && elapsed <= duration
-}
-
 function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined)
   useEffect(() => { ensureCsrf().then(() => api('/auth/me/')).then(setUser).catch(() => setUser(null)) }, [])
@@ -72,17 +63,38 @@ function Layout({ children }) {
   return <div className="app-shell"><aside><div className="logo"><span>SY</span><div><strong>SoporteYa</strong><small>Mesa de ayuda TI</small></div></div><nav>{links.map(([to, label]) => <Link key={to} className={loc.pathname === to ? 'active' : ''} to={to}>{label}</Link>)}</nav><div className="profile"><strong>{user.name || user.username}</strong><small>{user.role}</small><button className="ghost" onClick={() => logout().catch(setLogoutError)}>Cerrar sesión</button></div></aside><main className="content"><ErrorNotice error={logoutError} />{children}</main></div>
 }
 
-function Dashboard() {
-  const { user } = useAuth()
-  const [tickets, setTickets] = useState([]); useEffect(() => { apiAll('/tickets/').then(setTickets).catch(() => {}) }, [])
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(timer) }, [])
-  const count = state => tickets.filter(t => t.estado === state).length
-  const nearLimit = tickets.filter(ticket => slaNearLimit(ticket, now))
-  return <><header><div><p className="eyebrow">Panel operativo</p><h1>Resumen de soporte</h1><p>Visión rápida de la carga y el estado de atención.</p></div>{user.role === 'SUPERVISOR' && <Link className="button" to="/tickets/nuevo">Nuevo ticket</Link>}</header><section className="stats">{[['Abiertos', count('ABIERTO')], ['En progreso', count('EN_PROGRESO')], ['Por vencer', nearLimit.length], ['Total', tickets.length]].map(([x, n]) => <article className={x === 'Por vencer' && n ? 'sla-stat' : ''} key={x}><small>{x}</small><strong>{n}</strong></article>)}</section>{user.role === 'SUPERVISOR' && nearLimit.length > 0 && <section className="panel sla-alert"><h2>Atención: SLA próximo a vencer</h2><p>{nearLimit.length === 1 ? 'Hay un ticket con menos del 25 % de su plazo restante.' : `Hay ${nearLimit.length} tickets con menos del 25 % de su plazo restante.`}</p><TicketTable rows={nearLimit} now={now} /></section>}<section className="panel"><h2>Tickets recientes</h2><TicketTable rows={tickets.slice(0, 6)} now={now} /></section></>
+function HolidayCard({ data, error }) {
+  const feriados = data?.feriados || []
+  return <section className="panel holiday-card">
+    <div className="holiday-card-header"><div><span className="holiday-icon" aria-hidden="true">✦</span><div><p className="eyebrow">Calendario de Chile</p><h2>Próximos feriados</h2></div></div><span className="holiday-source">Nager.Date</span></div>
+    {error && <p className="holiday-status warning">No se pudo cargar el calendario en este momento.</p>}
+    {data?.usa_cache_antigua && <p className="holiday-status warning">Mostrando la última copia disponible del calendario.</p>}
+    {data && !data.disponible && <p className="holiday-status warning">Calendario parcial: el SLA excluye fines de semana, pero puede no incluir todos los feriados.</p>}
+    {feriados.length ? <ul className="holiday-list">{feriados.slice(0, 4).map(item => <li key={item.fecha}><time dateTime={item.fecha}>{new Date(`${item.fecha}T12:00:00`).toLocaleDateString('es-CL', { day: '2-digit', month: 'short' })}</time><span>{item.nombre}</span></li>)}</ul> : !error && <p className="empty holiday-empty">{data ? 'No hay feriados próximos para mostrar.' : 'Cargando calendario…'}</p>}
+    <p className="holiday-caption">El SLA se pausa los fines de semana y feriados nacionales.</p>
+    {data?.actualizado && <small className="holiday-updated">Calendario actualizado {new Date(data.actualizado).toLocaleDateString('es-CL')}</small>}
+  </section>
 }
 
-function TicketTable({ rows, now = Date.now() }) { return <div className="table-wrap"><table><thead><tr><th>ID</th><th>Título</th><th>Empresa</th><th>Prioridad</th><th>Estado</th><th>SLA</th><th></th></tr></thead><tbody>{rows.map(t => <tr key={t.id_ticket}><td>#{t.id_ticket}</td><td>{t.titulo}</td><td>{t.empresa_nombre}</td><td><span className={`badge ${t.prioridad.toLowerCase()}`}>{t.prioridad}</span></td><td>{t.estado.replace('_', ' ')}</td><td>{t.vencido ? <span className="badge sla-overdue">Vencido</span> : slaNearLimit(t, now) ? <span className="badge sla-warning">Por vencer</span> : <span>En plazo</span>}</td><td><Link to={`/tickets/${t.id_ticket}`}>Ver</Link></td></tr>)}</tbody></table>{!rows.length && <p className="empty">No hay registros.</p>}</div> }
+function Dashboard() {
+  const { user } = useAuth()
+  const [tickets, setTickets] = useState([])
+  const [calendar, setCalendar] = useState(null)
+  const [calendarError, setCalendarError] = useState('')
+  useEffect(() => {
+    let active = true
+    const loadTickets = () => apiAll('/tickets/').then(rows => { if (active) setTickets(rows) }).catch(() => {})
+    loadTickets()
+    const timer = setInterval(loadTickets, 60000)
+    return () => { active = false; clearInterval(timer) }
+  }, [])
+  useEffect(() => { api('/feriados/').then(setCalendar).catch(error => setCalendarError(error.message)) }, [])
+  const count = state => tickets.filter(t => t.estado === state).length
+  const nearLimit = tickets.filter(ticket => ticket.sla_por_vencer)
+  return <><header><div><p className="eyebrow">Panel operativo</p><h1>Resumen de soporte</h1><p>Visión rápida de la carga y el estado de atención.</p></div>{user.role === 'SUPERVISOR' && <Link className="button" to="/tickets/nuevo">Nuevo ticket</Link>}</header><section className="stats">{[['Abiertos', count('ABIERTO')], ['En progreso', count('EN_PROGRESO')], ['Por vencer', nearLimit.length], ['Total', tickets.length]].map(([x, n]) => <article className={x === 'Por vencer' && n ? 'sla-stat' : ''} key={x}><small>{x}</small><strong>{n}</strong></article>)}</section><HolidayCard data={calendar} error={calendarError} />{user.role === 'SUPERVISOR' && nearLimit.length > 0 && <section className="panel sla-alert"><h2>Atención: SLA próximo a vencer</h2><p>{nearLimit.length === 1 ? 'Hay un ticket con menos del 25 % de su plazo restante.' : `Hay ${nearLimit.length} tickets con menos del 25 % de su plazo restante.`}</p><TicketTable rows={nearLimit} /></section>}<section className="panel"><h2>Tickets recientes</h2><TicketTable rows={tickets.slice(0, 6)} /></section></>
+}
+
+function TicketTable({ rows }) { return <div className="table-wrap"><table><thead><tr><th>ID</th><th>Título</th><th>Empresa</th><th>Prioridad</th><th>Estado</th><th>SLA</th><th></th></tr></thead><tbody>{rows.map(t => <tr key={t.id_ticket}><td>#{t.id_ticket}</td><td>{t.titulo}</td><td>{t.empresa_nombre}</td><td><span className={`badge ${t.prioridad.toLowerCase()}`}>{t.prioridad}</span></td><td>{t.estado.replace('_', ' ')}</td><td>{t.vencido ? <span className="badge sla-overdue">Vencido</span> : t.sla_por_vencer ? <span className="badge sla-warning">Por vencer</span> : <span>En plazo</span>}</td><td><Link to={`/tickets/${t.id_ticket}`}>Ver</Link></td></tr>)}</tbody></table>{!rows.length && <p className="empty">No hay registros.</p>}</div> }
 
 function Tickets() {
   const { user } = useAuth()
@@ -170,7 +182,7 @@ function TicketDetail() {
   if (!t) return <div className="center">{error || 'Cargando…'}</div>
   const supervisor = user.role === 'SUPERVISOR'
   const next = { ABIERTO: ['ASIGNADO'], ASIGNADO: ['EN_PROGRESO'], EN_PROGRESO: ['RESUELTO'], RESUELTO: ['CERRADO','EN_PROGRESO'], CERRADO: [] }[t.estado]
-  return <div className="ticket-print"><header><div><p className="eyebrow">Ticket #{t.id_ticket}</p><h1>{t.titulo}</h1><p>{t.empresa_nombre} · {t.categoria_nombre}</p></div><div className="ticket-header-actions"><span className={`badge ${t.prioridad.toLowerCase()}`}>{t.prioridad}</span>{t.vencido && <span className="badge sla-overdue">SLA vencido</span>}{!t.vencido && slaNearLimit(t) && <span className="badge sla-warning">SLA por vencer</span>}<button className="secondary print-hide" onClick={() => window.print()}>Guardar / imprimir PDF</button></div></header>{error && <div className="alert error print-hide">{error}</div>}<TicketProgress state={t.estado} /><div className="detail-grid"><section className="panel"><h2>Detalle</h2><p>{t.descripcion}</p><dl><div><dt>Estado</dt><dd>{t.estado}</dd></div><div><dt>Técnico</dt><dd>{t.tecnico_nombre || 'Sin asignar'}</dd></div><div><dt>SLA</dt><dd>{t.horas_sla} horas</dd></div></dl>{supervisor && t.estado === 'ABIERTO' && <div className="actions print-hide"><Link className="button secondary" to={`/tickets/${id}/editar`}>Editar / asignar técnico</Link><button className="danger" onClick={removeTicket}>Eliminar ticket</button></div>}<div className="actions print-hide">{next.filter(state => state !== 'ASIGNADO' || t.tecnico_id).map(state => <button key={state} onClick={() => mutate('estado/', 'POST', { estado: state })}>Pasar a {state.replaceAll('_', ' ')}</button>)}</div></section><section className="panel"><h2>Comentarios</h2><div className="timeline">{t.comentarios.map(c => <article key={c.numero}><strong>{c.autor}</strong><small>{new Date(c.fecha).toLocaleString()}</small>{editing === c.numero ? <form className="print-hide" onSubmit={saveComment}><textarea minLength="2" maxLength="4000" required value={editText} onChange={e => setEditText(e.target.value)} /><div className="actions"><button>Guardar comentario</button><button className="secondary" type="button" onClick={() => setEditing(null)}>Cancelar</button></div></form> : <p>{c.texto}</p>}{supervisor && t.estado !== 'CERRADO' && editing !== c.numero && <div className="actions print-hide"><button className="link" onClick={() => { setEditing(c.numero); setEditText(c.texto) }}>Editar</button><button className="link danger" onClick={() => { if (confirm('¿Eliminar este comentario?')) mutate(`comentarios/${c.numero}/`, 'DELETE') }}>Eliminar</button></div>}</article>)}</div>{t.estado !== 'CERRADO' && <form className="print-hide" onSubmit={comment}><textarea minLength="2" maxLength="4000" required value={text} onChange={e => setText(e.target.value)} placeholder="Agregar comentario…" /><button>Comentar</button></form>}</section></div></div>
+  return <div className="ticket-print"><header><div><p className="eyebrow">Ticket #{t.id_ticket}</p><h1>{t.titulo}</h1><p>{t.empresa_nombre} · {t.categoria_nombre}</p></div><div className="ticket-header-actions"><span className={`badge ${t.prioridad.toLowerCase()}`}>{t.prioridad}</span>{t.vencido && <span className="badge sla-overdue">SLA vencido</span>}{!t.vencido && t.sla_por_vencer && <span className="badge sla-warning">SLA por vencer</span>}<button className="secondary print-hide" onClick={() => window.print()}>Guardar / imprimir PDF</button></div></header>{error && <div className="alert error print-hide">{error}</div>}<TicketProgress state={t.estado} /><div className="detail-grid"><section className="panel"><h2>Detalle</h2><p>{t.descripcion}</p><dl><div><dt>Estado</dt><dd>{t.estado}</dd></div><div><dt>Técnico</dt><dd>{t.tecnico_nombre || 'Sin asignar'}</dd></div><div><dt>SLA</dt><dd>{t.horas_sla} horas</dd></div><div><dt>Vence</dt><dd>{t.fecha_vencimiento ? new Date(t.fecha_vencimiento).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</dd></div></dl>{supervisor && t.estado === 'ABIERTO' && <div className="actions print-hide"><Link className="button secondary" to={`/tickets/${id}/editar`}>Editar / asignar técnico</Link><button className="danger" onClick={removeTicket}>Eliminar ticket</button></div>}<div className="actions print-hide">{next.filter(state => state !== 'ASIGNADO' || t.tecnico_id).map(state => <button key={state} onClick={() => mutate('estado/', 'POST', { estado: state })}>Pasar a {state.replaceAll('_', ' ')}</button>)}</div></section><section className="panel"><h2>Comentarios</h2><div className="timeline">{t.comentarios.map(c => <article key={c.numero}><strong>{c.autor}</strong><small>{new Date(c.fecha).toLocaleString()}</small>{editing === c.numero ? <form className="print-hide" onSubmit={saveComment}><textarea minLength="2" maxLength="4000" required value={editText} onChange={e => setEditText(e.target.value)} /><div className="actions"><button>Guardar comentario</button><button className="secondary" type="button" onClick={() => setEditing(null)}>Cancelar</button></div></form> : <p>{c.texto}</p>}{supervisor && t.estado !== 'CERRADO' && editing !== c.numero && <div className="actions print-hide"><button className="link" onClick={() => { setEditing(c.numero); setEditText(c.texto) }}>Editar</button><button className="link danger" onClick={() => { if (confirm('¿Eliminar este comentario?')) mutate(`comentarios/${c.numero}/`, 'DELETE') }}>Eliminar</button></div>}</article>)}</div>{t.estado !== 'CERRADO' && <form className="print-hide" onSubmit={comment}><textarea minLength="2" maxLength="4000" required value={text} onChange={e => setText(e.target.value)} placeholder="Agregar comentario…" /><button>Comentar</button></form>}</section></div></div>
 }
 
 const masterConfig={empresas:{title:'Empresas',fields:[['rut','RUT'],['razon_social','Razón social'],['plan','Plan'],['activo','Activo']],defaults:{rut:'',razon_social:'',plan:'BASICO',activo:true}},categorias:{title:'Categorías',fields:[['nombre','Nombre'],['horas_sla','Horas SLA'],['activo','Activo']],defaults:{nombre:'',horas_sla:8,activo:true}},tecnicos:{title:'Técnicos',fields:[['rut','RUT'],['nombre','Nombre'],['email','Correo'],['activo','Activo']],defaults:{rut:'',nombre:'',email:'',activo:true}}}
@@ -255,7 +267,7 @@ function Report() {
   if (error) return <div role="alert" className="alert error">{error}</div>
   if (!data) return <div className="center">Calculando reporte…</div>
 
-  const overdue = data.tickets_vencidos.map(ticket => ({ ...ticket, empresa_nombre: ticket.empresa }))
+  const overdue = data.tickets_vencidos.map(ticket => ({ ...ticket, empresa_nombre: ticket.empresa, vencido: true }))
   return <>
     <header><h1>Reporte SLA</h1></header>
     <div className="detail-grid">

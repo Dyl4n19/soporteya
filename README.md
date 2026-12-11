@@ -68,7 +68,7 @@ soporteya/
 
 - **R1.** Asignar exige un técnico activo. Resolver exige al menos un comentario. Si falta alguna de estas condiciones, la API devuelve `409` y conserva el estado anterior.
 - **R2.** Al crear un ticket de una empresa `PREMIUM`, el sistema eleva `BAJA` o `MEDIA` a `ALTA` y conserva `CRITICA`. Intentar rebajar después la prioridad devuelve `409`.
-- **R3.** El caso de uso compara la antigüedad del ticket con las horas de SLA de su categoría. Con un SLA de cuatro horas, a las cuatro horas exactas sigue vigente. Pasado ese límite cuenta como vencido si continúa abierto, asignado o en progreso. Enviar un vencimiento que contradice el cálculo devuelve `409`.
+- **R3.** Las horas de SLA se acumulan durante las 24 horas de lunes a viernes y se pausan los sábados, domingos y feriados nacionales de Chile. A las horas exactas del límite, el ticket sigue vigente; después se marca vencido si continúa abierto, asignado o en progreso. El calendario se consulta en Nager.Date y se conserva en una caché local persistente; si la API falla, se usa la última copia disponible. Si no existe una copia, se siguen excluyendo fines de semana y se informa que faltan feriados.
 
 ## Roles
 
